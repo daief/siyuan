@@ -99,7 +99,7 @@ func validateAssetDownloadSourceScope(scope string) error {
 func checkAssetDownloadAccess() error {
 	confSyncSnapshot := Conf.LoadSync()
 
-	if confSyncSnapshot == nil || !confSyncSnapshot.Enabled || Conf.GetUser() == nil {
+	if confSyncSnapshot == nil || !confSyncSnapshot.Enabled {
 		return errors.New(Conf.Language(376))
 	}
 	switch confSyncSnapshot.Provider {
@@ -107,10 +107,10 @@ func checkAssetDownloadAccess() error {
 		if !IsSubscriber() {
 			return errors.New(Conf.Language(376))
 		}
-	case conf.ProviderS3, conf.ProviderWebDAV, conf.ProviderLocal:
-		if !IsPaidUser() {
-			return errors.New(Conf.Language(376))
-		}
+	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
+		// Self-hosted storage uses its own credentials.
+	default:
+		return errors.New(Conf.Language(376))
 	}
 	return nil
 }

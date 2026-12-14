@@ -1578,6 +1578,21 @@ func appendAgentRollbackEntries() {
 	}
 }
 
+func allowRepoSync(provider int) bool {
+	switch provider {
+	case conf.ProviderSiYuan:
+		if IsSubscriber() {
+			return true
+		}
+		util.PushErrMsg(Conf.Language(29), 5000)
+	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
+		return true
+	default:
+		util.PushErrMsg(Conf.Language(214), 5000)
+	}
+	return false
+}
+
 func DownloadCloudSnapshot(tag, id string) (err error) {
 	assetDownloadSourceMu.RLock()
 	defer assetDownloadSourceMu.RUnlock()
@@ -1593,17 +1608,8 @@ func DownloadCloudSnapshot(tag, id string) (err error) {
 		return
 	}
 
-	switch Conf.Sync.Load().Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			util.PushErrMsg(Conf.Language(29), 5000)
-			return
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			util.PushErrMsg(Conf.Language(214), 5000)
-			return
-		}
+	if !allowRepoSync(Conf.Sync.Load().Provider) {
+		return
 	}
 
 	defer util.PushClearProgress()
@@ -1641,17 +1647,8 @@ func UploadCloudSnapshot(tag, id string) (err error) {
 		return
 	}
 
-	switch confSyncSnapshot.Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			util.PushErrMsg(Conf.Language(29), 5000)
-			return
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			util.PushErrMsg(Conf.Language(214), 5000)
-			return
-		}
+	if !allowRepoSync(confSyncSnapshot.Provider) {
+		return
 	}
 
 	util.PushEndlessProgress(Conf.Language(116))
@@ -1696,17 +1693,8 @@ func RemoveCloudRepoTag(tag string) (err error) {
 		return
 	}
 
-	switch Conf.Sync.Load().Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			util.PushErrMsg(Conf.Language(29), 5000)
-			return
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			util.PushErrMsg(Conf.Language(214), 5000)
-			return
-		}
+	if !allowRepoSync(Conf.Sync.Load().Provider) {
+		return
 	}
 
 	err = repo.RemoveCloudRepoTag(tag)
@@ -1732,17 +1720,8 @@ func GetCloudRepoTagSnapshots() (ret []*dejavu.Log, err error) {
 		return
 	}
 
-	switch Conf.Sync.Load().Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			util.PushErrMsg(Conf.Language(29), 5000)
-			return
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			util.PushErrMsg(Conf.Language(214), 5000)
-			return
-		}
+	if !allowRepoSync(Conf.Sync.Load().Provider) {
+		return
 	}
 
 	logs, err := repo.GetCloudRepoTagLogsCached(&cloudRepoSnapshotCache, map[string]any{eventbus.CtxPushMsg: eventbus.CtxPushMsgToStatusBar})
@@ -1776,17 +1755,8 @@ func GetCloudRepoSnapshotsByTime(page int, startTime, endTime int64) (ret []*dej
 		return
 	}
 
-	switch Conf.Sync.Load().Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			util.PushErrMsg(Conf.Language(29), 5000)
-			return
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			util.PushErrMsg(Conf.Language(214), 5000)
-			return
-		}
+	if !allowRepoSync(Conf.Sync.Load().Provider) {
+		return
 	}
 
 	if 1 > page {

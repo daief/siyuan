@@ -473,7 +473,7 @@ func syncAdmission(boot, exit, byHand bool) (bool, string) {
 		}
 		return false, ""
 	}
-	if nil == Conf.GetUser() {
+	if confSyncReadSnapshot.Provider == conf.ProviderSiYuan && nil == Conf.GetUser() {
 		return false, ""
 	}
 
@@ -484,10 +484,10 @@ func syncAdmission(boot, exit, byHand bool) (bool, string) {
 			return false, ""
 		}
 	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			UpdateSyncConf(func(s *conf.Sync) { s.Enabled = false })
-			return false, ""
-		}
+		// Self-hosted storage uses its own credentials.
+	default:
+		UpdateSyncConf(func(s *conf.Sync) { s.Enabled = false })
+		return false, ""
 	}
 
 	if !byHand && !exit && notifyAutoSyncPaused() {

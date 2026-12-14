@@ -150,3 +150,20 @@ func TestS3SyncIgnoresDirectoryValidation(t *testing.T) {
 		Conf.Sync.Load().Provider = conf.ProviderS3
 	}
 }
+
+func TestSelfHostedSyncWithoutAccount(t *testing.T) {
+	prepareSyncDirectoryTest(t)
+	Conf.SetUser(nil)
+	for _, provider := range []int{conf.ProviderS3, conf.ProviderWebDAV, conf.ProviderLocal, conf.ProviderSiYuan} {
+		UpdateSyncConf(func(s *conf.Sync) {
+			s.Provider, s.Enabled, s.CloudName = provider, true, "notes"
+		})
+		want := provider != conf.ProviderSiYuan
+		if ok, _ := syncAdmission(false, false, true); ok != want || (checkAssetDownloadAccess() == nil) != want {
+			t.Fatalf("unexpected sync access for provider %d", provider)
+		}
+		if want && !allowRepoSync(provider) {
+			t.Fatalf("repository access denied for %d", provider)
+		}
+	}
+}
